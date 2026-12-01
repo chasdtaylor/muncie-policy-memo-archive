@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muncie Expense Report Explorer | Muncie Policy Memo Archive</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Muncie Policy Memo Archive &bull; Municipal Finance</p>
+        <h1>Muncie Expense Report Explorer</h1>
+        <p class="subtitle">
+          Filter, subtotal, inspect, and download City of Muncie expense records (2021&ndash;present).
+        </p>
+      </div>
+      <div class="header-actions no-print">
+        <a class="btn btn-secondary" href="../index.html">&larr; Back to Archive</a>
+        <button id="print-report-btn" type="button" class="btn btn-secondary">
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Coverage Banner -->
+    <section id="coverage-banner" class="banner banner-info" role="status" aria-live="polite">
+      <div id="coverage-message">Loading expense coverage details&hellip;</div>
+    </section>
+
+    <!-- Year & Download Bar -->
+    <section class="card controls-card no-print" aria-label="Year selection and downloads">
+      <div class="year-download-row">
+        <div class="control-group">
+          <label for="year-select">Active Fiscal Year</label>
+          <select id="year-select"></select>
+        </div>
+
+        <div class="download-controls">
+          <div class="control-group">
+            <label for="bundle-years">Bundle Years (ZIP)</label>
+            <select id="bundle-years" multiple size="3" aria-label="Select years to bundle into ZIP"></select>
+          </div>
+          <div class="button-stack">
+            <button id="download-active-csv-btn" type="button" class="btn btn-primary">
+              Download Year CSV
+            </button>
+            <button id="download-active-zip-btn" type="button" class="btn btn-secondary">
+              Download Year ZIP
+            </button>
+            <button id="download-bundle-zip-btn" type="button" class="btn btn-secondary">
+              Download Selected ZIP
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Sort Controls -->
+    <section class="card controls-card no-print" aria-label="Filter and sort controls">
+      <div class="section-header-row">
+        <h2>Filter &amp; Sort</h2>
+        <button id="reset-filters-btn" type="button" class="btn btn-link">Reset all filters</button>
+      </div>
+
+      <div class="filters-grid">
+        <div class="control-group">
+          <label for="payee-search">Paid To (contains)</label>
+          <input
+            id="payee-search"
+            type="text"
+            placeholder="e.g., AMAZON, MUNCIE POWER, FLEET"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="control-group">
+          <label for="month-filter">Month</label>
+          <select id="month-filter">
+            <option value="">All months</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="department-filter">Department</label>
+          <select id="department-filter">
+            <option value="">All departments</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="fund-filter">Fund</label>
+          <select id="fund-filter">
+            <option value="">All funds</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="desc-filter">Description</label>
+          <select id="desc-filter">
+            <option value="">All descriptions</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="min-amount">Min Amount ($)</label>
+          <input id="min-amount" type="number" step="0.01" placeholder="Any (supports negative)" />
+        </div>
+
+        <div class="control-group">
+          <label for="max-amount">Max Amount ($)</label>
+          <input id="max-amount" type="number" step="0.01" placeholder="Any" />
+        </div>
+
+        <div class="control-group">
+          <label for="void-filter">Void Status</label>
+          <select id="void-filter">
+            <option value="all">Include all (including void)</option>
+            <option value="non_void">Exclude void records</option>
+            <option value="void_only">Void records only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sort-grid">
+        <div class="control-group">
+          <label for="sort-primary">Primary Sort</label>
+          <div class="sort-pair">
+            <select id="sort-primary"></select>
+            <select id="sort-primary-dir" aria-label="Primary sort direction">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="sort-secondary">Secondary Sort</label>
+          <div class="sort-pair">
+            <select id="sort-secondary"></select>
+            <select id="sort-secondary-dir" aria-label="Secondary sort direction">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="sort-tertiary">Tertiary Sort</label>
+          <div class="sort-pair">
+            <select id="sort-tertiary"></select>
+            <select id="sort-tertiary-dir" aria-label="Tertiary sort direction">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Strip -->
+    <section class="kpi-grid" aria-label="Filtered totals">
+      <div class="card kpi-card">
+        <span class="kpi-label">Filtered Transactions</span>
+        <strong id="kpi-count" class="kpi-value">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Net Filtered Amount</span>
+        <strong id="kpi-total" class="kpi-value">$0.00</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Void Records Included</span>
+        <strong id="kpi-void-count" class="kpi-value">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Negative / Credit Rows</span>
+        <strong id="kpi-negative-count" class="kpi-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Subtotals Section -->
+    <section class="card" aria-label="Subtotal breakdown">
+      <div class="section-header-row">
+        <h2>Subtotals</h2>
+        <div class="control-group inline-group no-print">
+          <label for="subtotal-group-by">Group By</label>
+          <select id="subtotal-group-by">
+            <option value="department">Department</option>
+            <option value="fund_label">Fund (Name &amp; Code)</option>
+            <option value="description">Description</option>
+            <option value="month_key">Month</option>
+            <option value="paid_to">Paid To</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="subtotal-table">
+          <thead>
+            <tr>
+              <th id="subtotal-group-header">Group</th>
+              <th class="num">Transactions</th>
+              <th class="num">Subtotal Amount</th>
+              <th class="num">Share of Filtered</th>
+            </tr>
+          </thead>
+          <tbody id="subtotal-tbody"></tbody>
+          <tfoot id="subtotal-tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Line-Item Records Section -->
+    <section class="card" aria-label="Expense line items">
+      <div class="section-header-row">
+        <div>
+          <h2>Expense Line Items</h2>
+          <p class="status-text" style="margin: 0.25rem 0 0;">
+            Print / Save PDF includes summary totals, subtotals, and up to 100 rows on the current page; use CSV/ZIP downloads for full datasets.
+          </p>
+        </div>
+        <div class="pagination-controls no-print">
+          <button id="prev-page-btn" type="button" class="btn btn-secondary btn-sm">Previous</button>
+          <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
+          <button id="next-page-btn" type="button" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </div>
+
+      <div id="status-message" class="status-text" role="status" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table id="expenses-table">
+          <thead>
+            <tr>
+              <th>Check Date</th>
+              <th>Paid To</th>
+              <th>Department</th>
+              <th>Fund</th>
+              <th>Description</th>
+              <th>Void</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
