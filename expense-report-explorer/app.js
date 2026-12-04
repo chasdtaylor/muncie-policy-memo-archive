@@ -65,6 +65,9 @@
     prevPageBtn: document.getElementById("prev-page-btn"),
     nextPageBtn: document.getElementById("next-page-btn"),
     pageIndicator: document.getElementById("page-indicator"),
+    prevPageBottomBtn: document.getElementById("prev-page-bottom-btn"),
+    nextPageBottomBtn: document.getElementById("next-page-bottom-btn"),
+    pageIndicatorBottom: document.getElementById("page-indicator-bottom"),
     downloadActiveCsvBtn: document.getElementById("download-active-csv-btn"),
     downloadActiveZipBtn: document.getElementById("download-active-zip-btn"),
     downloadBundleZipBtn: document.getElementById("download-bundle-zip-btn"),
@@ -392,9 +395,16 @@
     const startIdx = (state.page - 1) * PAGE_SIZE;
     const pageRows = state.filteredRows.slice(startIdx, startIdx + PAGE_SIZE);
 
-    els.pageIndicator.textContent = `Page ${state.page} of ${totalPages}`;
-    els.prevPageBtn.disabled = state.page <= 1;
-    els.nextPageBtn.disabled = state.page >= totalPages;
+    const indicatorText = `Page ${state.page} of ${totalPages}`;
+    els.pageIndicator.textContent = indicatorText;
+    els.pageIndicatorBottom.textContent = indicatorText;
+
+    const isFirstPage = state.page <= 1;
+    const isLastPage = state.page >= totalPages;
+    els.prevPageBtn.disabled = isFirstPage;
+    els.prevPageBottomBtn.disabled = isFirstPage;
+    els.nextPageBtn.disabled = isLastPage;
+    els.nextPageBottomBtn.disabled = isLastPage;
 
     els.statusMessage.textContent = totalRows === 0
       ? "0 matching rows."
@@ -421,6 +431,14 @@
       frag.appendChild(tr);
     }
     els.expensesTbody.appendChild(frag);
+  }
+
+  function goToPage(nextPage, scrollToTable = false) {
+    state.page = nextPage;
+    renderTablePage();
+    if (scrollToTable) {
+      els.expensesTbody.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function renderAll() {
@@ -537,15 +555,10 @@
     els.subtotalGroupBy.addEventListener("change", renderSubtotals);
     els.resetFiltersBtn.addEventListener("click", resetFilters);
 
-    els.prevPageBtn.addEventListener("click", () => {
-      state.page -= 1;
-      renderTablePage();
-    });
-
-    els.nextPageBtn.addEventListener("click", () => {
-      state.page += 1;
-      renderTablePage();
-    });
+    els.prevPageBtn.addEventListener("click", () => goToPage(state.page - 1, false));
+    els.nextPageBtn.addEventListener("click", () => goToPage(state.page + 1, false));
+    els.prevPageBottomBtn.addEventListener("click", () => goToPage(state.page - 1, true));
+    els.nextPageBottomBtn.addEventListener("click", () => goToPage(state.page + 1, true));
 
     els.downloadActiveCsvBtn.addEventListener("click", () => {
       triggerDownloadUrl(csvPathForYear(state.year), `${state.year}_muncie_expenses.csv`);

@@ -303,10 +303,19 @@ select:focus {
   color: var(--muted);
 }
 
+.print-scope-note {
+  margin: 0.25rem 0 0;
+}
+
 .pagination-controls {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+.pagination-bottom {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
 }
 
 .page-indicator {
@@ -395,6 +404,18 @@ td.num {
 
   .main-content {
     display: block;
+  }
+
+  .site-header {
+    background: #ffffff;
+    color: #000000;
+    border-bottom: 2px solid #000000;
+    padding: 0.5rem 0;
+  }
+
+  .subtitle,
+  .eyebrow {
+    color: #333333;
   }
 
   .card {
