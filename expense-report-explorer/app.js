@@ -1,6 +1,7 @@
 (() => {
   const AVAILABLE_YEARS = [2026, 2025, 2024, 2023, 2022, 2021];
   const DEFAULT_YEAR = 2026;
+  const DEFAULT_ENTITY = "GOVERNMENT";
   const PAGE_SIZE = 100;
 
   const COVERAGE_NOTES = {
@@ -37,6 +38,7 @@
     bundleYears: document.getElementById("bundle-years"),
     coverageBanner: document.getElementById("coverage-banner"),
     coverageMessage: document.getElementById("coverage-message"),
+    entityFilter: document.getElementById("entity-filter"),
     payeeSearch: document.getElementById("payee-search"),
     monthFilter: document.getElementById("month-filter"),
     departmentFilter: document.getElementById("department-filter"),
@@ -158,6 +160,8 @@
       : (fundCode ? `UNLISTED FUND (${fundCode})` : "(Unspecified Fund)");
 
     const description = String(raw.gl_acct_desc ?? "").trim() || "(Unspecified Description)";
+    const entRaw = String(raw.ent_name ?? "").trim().toUpperCase();
+    const entName = entRaw === "WASTEWATER" ? "WASTEWATER" : "GOVERNMENT";
 
     const checkDate = String(raw.check_date ?? "").trim();
     const sourceMonth = String(raw.source_month ?? "").trim();
@@ -178,6 +182,7 @@
       department,
       fund_label: fundLabel,
       description,
+      ent_name: entName,
       void_label: isVoid ? (String(raw.void ?? "VOID").trim() || "VOID") : "",
       is_void: isVoid,
       item_amount: itemAmount,
@@ -274,6 +279,7 @@
   }
 
   function applyFiltersAndSort() {
+    const entityVal = els.entityFilter.value;
     const payeeQuery = els.payeeSearch.value.trim().toUpperCase();
     const monthVal = els.monthFilter.value;
     const deptVal = els.departmentFilter.value;
@@ -284,6 +290,7 @@
     const voidVal = els.voidFilter.value;
 
     const filtered = state.rows.filter((r) => {
+      if (entityVal && entityVal !== "ALL" && r.ent_name !== entityVal) return false;
       if (payeeQuery && !r.paid_to.includes(payeeQuery)) return false;
       if (monthVal && r.month_key !== monthVal) return false;
       if (deptVal && r.department !== deptVal) return false;
@@ -515,6 +522,7 @@
   }
 
   function resetFilters() {
+    els.entityFilter.value = DEFAULT_ENTITY;
     els.payeeSearch.value = "";
     els.monthFilter.value = "";
     els.departmentFilter.value = "";
@@ -530,6 +538,7 @@
     els.yearSelect.addEventListener("change", (e) => selectYear(e.target.value));
 
     [
+      els.entityFilter,
       els.payeeSearch,
       els.monthFilter,
       els.departmentFilter,
