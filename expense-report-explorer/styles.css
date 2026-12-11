@@ -130,6 +130,13 @@ h2 {
   margin-bottom: 0.9rem;
 }
 
+.subtotal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
 .year-download-row {
   display: flex;
   flex-wrap: wrap;

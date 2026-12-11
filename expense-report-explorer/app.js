@@ -55,6 +55,8 @@
     sortTertiary: document.getElementById("sort-tertiary"),
     sortTertiaryDir: document.getElementById("sort-tertiary-dir"),
     subtotalGroupBy: document.getElementById("subtotal-group-by"),
+    subtotalSortBy: document.getElementById("subtotal-sort-by"),
+    subtotalSortDir: document.getElementById("subtotal-sort-dir"),
     subtotalGroupHeader: document.getElementById("subtotal-group-header"),
     subtotalTbody: document.getElementById("subtotal-tbody"),
     subtotalTfoot: document.getElementById("subtotal-tfoot"),
@@ -363,7 +365,24 @@
       groups.set(key, cur);
     }
 
-    const sortedGroups = Array.from(groups.values()).sort((a, b) => b.sum - a.sum);
+    const sortField = els.subtotalSortBy ? els.subtotalSortBy.value : "sum";
+    const sortDir = els.subtotalSortDir ? els.subtotalSortDir.value : "desc";
+    const mult = sortDir === "asc" ? 1 : -1;
+
+    const sortedGroups = Array.from(groups.values()).sort((a, b) => {
+      let cmp = 0;
+      if (sortField === "count") {
+        cmp = a.count - b.count;
+      } else if (sortField === "key") {
+        cmp = a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" });
+      } else {
+        cmp = a.sum - b.sum;
+      }
+
+      if (cmp !== 0) return cmp * mult;
+      return a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: "base" });
+    });
+
     els.subtotalTbody.innerHTML = "";
 
     if (sortedGroups.length === 0) {
@@ -562,6 +581,8 @@
     ].forEach((el) => el.addEventListener("change", applyFiltersAndSort));
 
     els.subtotalGroupBy.addEventListener("change", renderSubtotals);
+    els.subtotalSortBy.addEventListener("change", renderSubtotals);
+    els.subtotalSortDir.addEventListener("change", renderSubtotals);
     els.resetFiltersBtn.addEventListener("click", resetFilters);
 
     els.prevPageBtn.addEventListener("click", () => goToPage(state.page - 1, false));

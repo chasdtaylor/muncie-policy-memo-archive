@@ -197,15 +197,30 @@
     <section class="card" aria-label="Subtotal breakdown">
       <div class="section-header-row">
         <h2>Subtotals</h2>
-        <div class="control-group inline-group no-print">
-          <label for="subtotal-group-by">Group By</label>
-          <select id="subtotal-group-by">
-            <option value="department">Department</option>
-            <option value="fund_label">Fund (Name &amp; Code)</option>
-            <option value="description">Description</option>
-            <option value="month_key">Month</option>
-            <option value="paid_to">Paid To</option>
-          </select>
+        <div class="subtotal-controls no-print">
+          <div class="control-group inline-group">
+            <label for="subtotal-group-by">Group By</label>
+            <select id="subtotal-group-by">
+              <option value="department">Department</option>
+              <option value="fund_label">Fund (Name &amp; Code)</option>
+              <option value="description">Description</option>
+              <option value="month_key">Month</option>
+              <option value="paid_to">Paid To</option>
+            </select>
+          </div>
+
+          <div class="control-group inline-group">
+            <label for="subtotal-sort-by">Sort By</label>
+            <select id="subtotal-sort-by" aria-label="Subtotal sort field">
+              <option value="sum" selected>Subtotal Amount</option>
+              <option value="key">Group</option>
+              <option value="count">Transactions</option>
+            </select>
+            <select id="subtotal-sort-dir" aria-label="Subtotal sort direction">
+              <option value="desc" selected>Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </div>
         </div>
       </div>
 
