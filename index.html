@@ -55,6 +55,7 @@
             align-items: center;
             cursor: pointer;
             user-select: none;
+            gap: 1rem;
         }
         .accordion-header h2 {
             margin: 0;
@@ -67,6 +68,7 @@
             font-weight: bold;
             color: var(--secondary);
             transition: transform 0.2s ease;
+            flex-shrink: 0;
         }
         .accordion-content {
             max-height: 0;
@@ -170,6 +172,34 @@
         a.pdf-link:hover {
             text-decoration: underline;
         }
+        .subsection-item {
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            padding: 1rem 1.25rem;
+            background-color: #f8fafc;
+        }
+        .subsection-item h3 {
+            margin: 0 0 0.35rem 0;
+            font-size: 1.1rem;
+        }
+        .subsection-item h3 a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .subsection-item h3 a:hover {
+            text-decoration: underline;
+        }
+        .subsection-item p {
+            margin: 0;
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+        .subsection-meta {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
         footer {
             text-align: center;
             padding: 2rem;
@@ -190,10 +220,10 @@
     <div class="container">
         <!-- Public Meeting Archives Card (Collapsible) -->
         <div class="card" id="meetings-card">
-            <div class="accordion-header" onclick="toggleAccordion()">
+            <div class="accordion-header" onclick="toggleAccordion('meetings-card')">
                 <div>
                     <h2>Public Meeting Archives</h2>
-                    <p style="margin: 0.25rem 0 0 0; color: var(--secondary); font-size: 0.95rem;">Access structured AI-assisted summaries of local government proceedings. <br>To learn how these are created, read <a href = https://chiptaylor.substack.com/p/home-brewed-government-transparency>this post</a> at the Muncie Policy Memo.</p>
+                    <p style="margin: 0.25rem 0 0 0; color: var(--secondary); font-size: 0.95rem;">Access structured AI-assisted summaries of local government proceedings. <br>To learn how these are created, read <a href="https://chiptaylor.substack.com/p/home-brewed-government-transparency">this post</a> at the Muncie Policy Memo.</p>
                 </div>
                 <span class="toggle-icon">&#9660;</span>
             </div>
@@ -211,12 +241,21 @@
             </div>
         </div>
 
-        <!-- Placeholder for Future Project Cards -->
-        <div class="card">
-            <div class="accordion-header" style="cursor: default;">
+        <!-- Municipal Finance Card (Collapsible) -->
+        <div class="card" id="finance-card">
+            <div class="accordion-header" onclick="toggleAccordion('finance-card')">
                 <div>
-                    <h2>Municipal Finance & Datasets</h2>
-                    <p style="margin: 0.25rem 0 0 0; color: var(--secondary); font-size: 0.95rem;">Budget analysis tools, expenditure tracking, and replication materials. (Coming Soon)</p>
+                    <h2>Municipal Finance</h2>
+                    <p style="margin: 0.25rem 0 0 0; color: var(--secondary); font-size: 0.95rem;">Budget Analysis and Expenditure Tracking</p>
+                </div>
+                <span class="toggle-icon">&#9660;</span>
+            </div>
+
+            <div class="accordion-content">
+                <div class="subsection-item">
+                    <h3><a href="expense-report-explorer/">Muncie Expense Report Explorer &rarr;</a></h3>
+                    <p>Filter, subtotal, inspect, and download City of Muncie expense records (2021–present).</p>
+                    <div class="subsection-meta">Includes City of Muncie and Muncie Sanitary District filtering, CSV/ZIP downloads, and print-ready summaries.</div>
                 </div>
             </div>
         </div>
@@ -230,11 +269,12 @@
         let currentTarget = 'muncie_city';
         let dataLoaded = false;
 
-        function toggleAccordion() {
-            const card = document.getElementById('meetings-card');
+        function toggleAccordion(cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
             card.classList.toggle('open');
             
-            if (card.classList.contains('open') && !dataLoaded) {
+            if (cardId === 'meetings-card' && card.classList.contains('open') && !dataLoaded) {
                 loadMeetings(currentTarget);
                 dataLoaded = true;
             }
